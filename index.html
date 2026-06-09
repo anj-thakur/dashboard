@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sales Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Dashboard navigation">
+        <div class="brand">
+          <span class="brand-mark">S</span>
+          <div>
+            <strong>Sales Desk</strong>
+            <small>Clean record manager</small>
+          </div>
+        </div>
+
+        <nav class="tabs" aria-label="Views">
+          <button class="tab active" type="button" data-view="dashboard">Dashboard</button>
+          <button class="tab" type="button" data-view="records">Sales Records</button>
+          <button class="tab" type="button" data-view="history">History</button>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <h1>Sales Dashboard</h1>
+            <p>Manage sales entries with automatic date, time, and full activity history.</p>
+          </div>
+          <div class="clock" aria-live="polite">
+            <span id="currentDate">--</span>
+            <strong id="currentTime">--</strong>
+          </div>
+        </header>
+
+        <section class="metrics" aria-label="Sales summary">
+          <article class="metric">
+            <span>Total Sales</span>
+            <strong id="metricTotal">₹0</strong>
+          </article>
+          <article class="metric">
+            <span>Total Orders</span>
+            <strong id="metricOrders">0</strong>
+          </article>
+          <article class="metric">
+            <span>Average Order</span>
+            <strong id="metricAverage">₹0</strong>
+          </article>
+          <article class="metric">
+            <span>Paid Orders</span>
+            <strong id="metricPaid">0</strong>
+          </article>
+        </section>
+
+        <section class="view active" id="dashboardView">
+          <div class="panel-grid">
+            <section class="form-panel">
+              <div class="section-heading">
+                <h2 id="formTitle">Add Sale</h2>
+                <button class="ghost-button" type="button" id="clearFormButton">Clear</button>
+              </div>
+
+              <form id="saleForm" autocomplete="off">
+                <input type="hidden" id="recordId">
+
+                <label>
+                  Customer Name
+                  <input id="customerName" type="text" placeholder="Example: Ravi Kumar" required>
+                </label>
+
+                <label>
+                  Product / Service
+                  <input id="productName" type="text" placeholder="Example: Website package" required>
+                </label>
+
+                <div class="two-column">
+                  <label>
+                    Quantity
+                    <input id="quantity" type="number" min="1" step="1" required>
+                  </label>
+
+                  <label>
+                    Price
+                    <input id="price" type="number" min="0" step="0.01" required>
+                  </label>
+                </div>
+
+                <div class="two-column">
+                  <label>
+                    Payment Status
+                    <select id="status" required>
+                      <option value="Paid">Paid</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    Sales Person
+                    <input id="salesPerson" type="text" placeholder="Example: Amit" required>
+                  </label>
+                </div>
+
+                <label>
+                  Notes
+                  <textarea id="notes" rows="3" placeholder="Optional clean note"></textarea>
+                </label>
+
+                <p class="auto-stamp">Date and time are added automatically when you save.</p>
+
+                <button class="primary-button" type="submit" id="submitButton">Save Sale</button>
+              </form>
+            </section>
+
+            <section class="list-panel">
+              <div class="section-heading">
+                <h2>Recent Sales</h2>
+                <input class="search-input" id="dashboardSearch" type="search" placeholder="Search records">
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Customer</th>
+                      <th>Product</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th>Saved</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentSalesTable"></tbody>
+                </table>
+              </div>
+
+              <p class="empty-state" id="dashboardEmpty">No sales records yet.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="recordsView">
+          <section class="list-panel wide">
+            <div class="section-heading">
+              <h2>All Sales Records</h2>
+              <div class="toolbar">
+                <input class="search-input" id="recordSearch" type="search" placeholder="Search all records">
+                <button class="ghost-button" type="button" id="exportRecordsButton">Export Records</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Sales Person</th>
+                    <th>Created</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsTable"></tbody>
+              </table>
+            </div>
+
+            <p class="empty-state" id="recordsEmpty">No matching records found.</p>
+          </section>
+        </section>
+
+        <section class="view" id="historyView">
+          <section class="history-panel">
+            <div class="section-heading">
+              <h2>Saved History</h2>
+              <div class="toolbar">
+                <input class="search-input" id="historySearch" type="search" placeholder="Search history">
+                <button class="ghost-button" type="button" id="exportHistoryButton">Export History</button>
+                <button class="danger-button" type="button" id="clearHistoryButton">Clear History</button>
+              </div>
+            </div>
+
+            <div class="history-list" id="historyList"></div>
+            <p class="empty-state" id="historyEmpty">No history yet.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
